@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- The game may only talk to this website. The privacy policy depends on this line. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:; form-action 'none'">
+<title>Play Chaiwala 3D</title>
+<meta name="description" content="Play Chaiwala 3D in your browser.">
+<link rel="icon" href="../../img/icon.png">
+<style>
+html,body{margin:0;height:100%;background:#0a6459;color:#fff8ea;overflow:hidden;font:17px/1.5 "Segoe UI",sans-serif}
+canvas{width:100%;height:100%;display:block;touch-action:none;outline:none}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center;background:#0a6459}
+#load img{width:min(420px,70vw,90vh);height:auto}#load p{margin:0}#load a{color:#f8b32b;padding:8px}
+progress{appearance:none;width:min(320px,80vw);height:14px;border:0;border-radius:7px;overflow:hidden;background:#07463e}
+progress::-webkit-progress-bar{background:#07463e}progress::-webkit-progress-value{background:#f8b32b}progress::-moz-progress-bar{background:#f8b32b}
+#turn{display:none}@media(orientation:portrait) and (pointer:coarse){#turn{display:block}}
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="load">
+  <img src="../../img/logo.webp" width="1024" height="512" alt="Chaiwala 3D">
+  <progress id="bar" max="1" value="0" aria-label="Loading"></progress>
+  <p id="msg" role="status">Heating the stove...</p>
+  <p id="turn">Turn your phone sideways to play.</p>
+  <a href="../../index.html" target="_top">Back to the website</a>
+</div>
+<script src="Build/Web.loader.js"></script>
+<script>
+{
+const bar = document.getElementById("bar"), msg = document.getElementById("msg");
+// The two big files are stored gzipped. Sizes are only used to draw the progress bar.
+const packed = { "Web.data": ["application/octet-stream", 10357858], "Web.wasm": ["application/wasm", 11283680] };
+const total = Object.values(packed).reduce((n, f) => n + f[1], 0);
+const plainFetch = window.fetch.bind(window);
+let got = 0;
+
+// Unity asks for Web.data and Web.wasm. Fetch the .gz file and unpack it as it arrives, without keeping a second copy.
+window.fetch = async (url, options) => {
+  const name = new URL(url.url || url, location.href).pathname.split("/").pop();
+  if (!packed[name]) return plainFetch(url, options);
+  const res = await plainFetch("Build/" + name + ".gz");
+  if (!res.ok) throw new Error(name + " could not be downloaded (" + res.status + ")");
+  const reader = res.body.getReader();
+  const count = r => { if (r.value) { got += r.value.length; bar.value = Math.min(1, got / total) * 0.9; } return r; };
+  const first = count(await reader.read());
+  let body = new ReadableStream({
+    start(c) { if (first.done) c.close(); else c.enqueue(first.value); },
+    async pull(c) { const r = count(await reader.read()); if (r.done) c.close(); else c.enqueue(r.value); },
+    cancel(why) { return reader.cancel(why); }
+  });
+  // Some servers unpack .gz files on the way, so check before unpacking here.
+  if (first.value && first.value[0] === 0x1f && first.value[1] === 0x8b) body = body.pipeThrough(new DecompressionStream("gzip"));
+  return new Response(body, { headers: { "Content-Type": packed[name][0] } });
+};
+
+const fail = e => { bar.remove(); msg.textContent = "The game could not start. " + (e.message || e); };
+if (!window.DecompressionStream) fail("This browser is too old. Please update it and try again.");
+else createUnityInstance(document.getElementById("unity-canvas"), {
+  dataUrl: "Build/Web.data", codeUrl: "Build/Web.wasm", frameworkUrl: "Build/Web.framework.js", streamingAssetsUrl: "StreamingAssets",
+  companyName: "Chaiwala Games", productName: "Chaiwala 3D", productVersion: "0.1.0",
+  autoSyncPersistentDataPath: true, devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5)
+}, p => { if (p >= 0.9) bar.value = p; }).then(u => { window.game = u; document.getElementById("load").remove(); }).catch(fail);
+}
+</script>
+</body>
+</html>

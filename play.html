@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Chaiwala 3D</title>
+<meta name="description" content="Play Chaiwala 3D free in your browser.">
+<meta property="og:title" content="Play Chaiwala 3D">
+<meta property="og:description" content="Play Chaiwala 3D free in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://adminlost111777.github.io/chaiwala-game/img/share.jpg">
+<meta name="theme-color" content="#07463e">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <nav aria-label="Main">
+    <a class="name" href="index.html">Chaiwala Games</a>
+    <div class="links"><a href="index.html">Home</a><a class="go" href="play.html" aria-current="page">Play games</a><a href="chaiwala.html">Game details</a><a href="about.html">About</a><a href="contact.html">Contact</a></div>
+  </nav>
+  <div class="awning" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+<section class="player">
+  <h1>Play Chaiwala 3D</h1>
+  <div class="stage" id="stage">
+    <img src="img/big-stall.webp" width="1920" height="906" alt="">
+    <button class="btn play" id="start" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.6v16.8a1.6 1.6 0 0 0 2.4 1.4l14-8.4a1.6 1.6 0 0 0 0-2.8l-14-8.4A1.6 1.6 0 0 0 6 3.6z"/></svg>Play</button>
+  </div>
+  <div class="acts">
+    <p>The game downloads about 22 MB when you start it. Your shop is saved in this browser.</p>
+    <button class="btn small" id="full" type="button" hidden>Full screen</button>
+    <a class="more" href="games/chaiwala/">Open on its own page</a>
+  </div>
+</section>
+<section class="controls">
+  <h2>Controls</h2>
+  <table>
+    <thead><tr><th scope="col">Action</th><th scope="col">Computer</th><th scope="col">Phone</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Walk</th><td>W A S D</td><td>Left thumb joystick</td></tr>
+      <tr><th scope="row">Look</th><td>Drag with the mouse</td><td>Swipe</td></tr>
+      <tr><th scope="row">Use or pick up</th><td>Click, or E</td><td>Tap, or the big button</td></tr>
+      <tr><th scope="row">Pour</th><td>Hold click, or hold E</td><td>Hold on the pan or glass</td></tr>
+      <tr><th scope="row">Put back</th><td>Q</td><td>“Put back” button</td></tr>
+    </tbody>
+  </table>
+  <p class="after"><a class="more" href="chaiwala.html#brew">How to make tea</a></p>
+</section>
+<script>
+{
+  const stage = document.getElementById("stage"), full = document.getElementById("full");
+  document.getElementById("start").onclick = () => {
+    const f = document.createElement("iframe");
+    f.src = "games/chaiwala/"; f.title = "Chaiwala 3D"; f.allow = "fullscreen; autoplay";
+    f.onload = () => f.contentWindow.focus();
+    stage.replaceChildren(f);
+    // iPhones cannot make a page element full screen. There the link beside the button does the job.
+    if (stage.requestFullscreen) { full.hidden = false; full.onclick = () => stage.requestFullscreen().then(() => f.contentWindow.focus()); }
+  };
+}
+</script>
+</main>
+<footer>
+  <p>Chaiwala Games</p>
+  <div><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms</a></div>
+</footer>
+</body>
+</html>
